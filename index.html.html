@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Griya Lestari RT. 04/08</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f1f1f1;min-height:100vh;}
+
+/* ========== LOGIN ========== */
+#loginWrap{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:#e8e8e8;
+}
+#loginCard{
+  background:#e53232;border-radius:28px;
+  padding:44px 40px 36px;width:100%;max-width:400px;
+  box-shadow:0 16px 48px rgba(229,50,50,.35);text-align:center;
+}
+#loginCard h1{color:#fff;font-size:28px;font-weight:900;letter-spacing:1px;line-height:1.25;margin-bottom:4px;}
+#loginCard .sub{color:rgba(255,255,255,.8);font-size:14px;margin-bottom:28px;}
+#loginCard input{
+  display:block;width:100%;background:#fff;border:none;border-radius:50px;
+  padding:14px 22px;font-size:15px;color:#333;margin-bottom:14px;outline:none;
+}
+#loginCard input::placeholder{color:#aaa;}
+#loginCard .lbtn{
+  width:100%;background:#fff;color:#333;border:none;border-radius:50px;
+  padding:14px;font-size:16px;font-weight:700;cursor:pointer;margin-top:4px;
+  transition:opacity .2s;
+}
+#loginCard .lbtn:hover{opacity:.9;}
+#loginErr{
+  background:rgba(0,0,0,.2);color:#fff;border-radius:10px;
+  padding:10px 14px;font-size:13px;margin-bottom:14px;display:none;
+}
+#loginCard .cby{color:rgba(255,255,255,.55);font-size:12px;margin-top:18px;}
+
+/* ========== APP LAYOUT ========== */
+#app{display:none;}
+.layout{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:200px;min-width:200px;background:#e53232;
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;z-index:100;
+}
+.sb-brand{padding:18px 16px 12px;}
+.sb-brand h2{color:#fff;font-size:15px;font-weight:900;letter-spacing:.5px;line-height:1.2;}
+.sb-brand small{color:rgba(255,255,255,.7);font-size:11px;}
+.sb-divider{border:none;border-top:1px solid rgba(255,255,255,.2);margin:4px 0;}
+.sb-section{padding:10px 14px 4px;font-size:10px;font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.8px;text-transform:uppercase;}
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;cursor:pointer;border-radius:10px;margin:2px 8px;
+  color:rgba(255,255,255,.85);font-size:13px;font-weight:600;
+  transition:background .2s;
+}
+.sb-item:hover{background:rgba(255,255,255,.15);}
+.sb-item.active{background:rgba(255,255,255,.25);color:#fff;}
+.sb-item .ico{font-size:16px;}
+.sb-bottom{margin-top:auto;padding:14px;}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.sb-avatar{
+  width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:12px;font-weight:900;
+}
+.sb-uname{color:#fff;font-size:13px;font-weight:700;}
+.sb-urole{color:rgba(255,255,255,.6);font-size:11px;}
+.sb-logout{
+  width:100%;background:rgba(255,255,255,.15);color:#fff;
+  border:1.5px solid rgba(255,255,255,.3);border-radius:50px;
+  padding:9px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:background .2s;
+}
+.sb-logout:hover{background:rgba(255,255,255,.28);}
+
+/* MAIN */
+.main{margin-left:200px;flex:1;display:flex;flex-direction:column;}
+.topbar{
+  background:#fff;padding:12px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid #eee;
+  position:sticky;top:0;z-index:50;
+}
+.topbar h3{font-size:18px;font-weight:800;color:#222;}
+.topbar small{font-size:12px;color:#aaa;display:block;margin-top:1px;}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.admin-pill{
+  background:#e53232;color:#fff;border-radius:50px;
+  padding:5px 14px;font-size:12px;font-weight:700;
+}
+.date-txt{font-size:13px;color:#888;}
+
+/* PAGES */
+.page{display:none;padding:24px 28px;}
+.page.active{display:block;}
+
+/* HERO BANNER */
+.banner{
+  background:linear-gradient(135deg,#e53232,#c0392b);
+  border-radius:14px;padding:24px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:24px;
+}
+.banner-text h2{color:#fff;font-size:20px;font-weight:800;margin-bottom:4px;}
+.banner-text p{color:rgba(255,255,255,.8);font-size:14px;}
+.banner-icon{font-size:48px;}
+
+/* STAT CARDS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px;}
+.sc{
+  background:#fff;border-radius:14px;padding:18px 20px;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);
+  display:flex;align-items:flex-start;justify-content:space-between;
+}
+.sc-left .lbl{font-size:12px;color:#999;margin-bottom:6px;}
+.sc-left .val{font-size:32px;font-weight:900;color:#222;line-height:1;}
+.sc-left .note{font-size:11px;color:#e53232;margin-top:4px;}
+.sc-ico{font-size:26px;opacity:.7;}
+
+/* MENU CARDS */
+.menu-title{font-size:16px;font-weight:800;color:#222;margin-bottom:14px;}
+.menu-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+.mc{
+  background:#fff;border-radius:14px;padding:28px 16px;text-align:center;
+  box-shadow:0 2px 10px rgba(0,0,0,.07);cursor:pointer;
+  transition:transform .15s,box-shadow .15s;
+}
+.mc:hover{transform:translateY(-3px);box-shadow:0 6px 20px rgba(0,0,0,.12);}
+.mc .mc-ico{font-size:36px;margin-bottom:10px;}
+.mc h4{font-size:14px;font-weight:800;color:#222;margin-bottom:4px;}
+.mc p{font-size:12px;color:#aaa;}
+
+/* BOTTOM GRID */
+.bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.bcard{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden;}
+.bcard-head{
+  padding:14px 18px;border-bottom:1px solid #f5f5f5;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.bcard-head h4{font-size:14px;font-weight:800;color:#222;}
+.bcard-head a{font-size:12px;color:#e53232;text-decoration:none;font-weight:600;}
+.bcard-body{padding:6px 0;}
+
+/* PENGUMUMAN */
+.ann-item{padding:12px 18px;border-bottom:1px solid #f9f9f9;}
+.ann-item:last-child{border-bottom:none;}
+.ann-item .ann-dot{display:inline-block;width:8px;height:8px;background:#e53232;border-radius:50%;margin-right:8px;}
+.ann-item .ann-title{font-size:13px;font-weight:700;color:#222;margin-bottom:3px;}
+.ann-item .ann-desc{font-size:12px;color:#888;margin-bottom:4px;}
+.ann-item .ann-date{font-size:11px;color:#bbb;}
+
+/* IURAN STATUS */
+.iur-item{
+  padding:11px 18px;border-bottom:1px solid #f9f9f9;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.iur-item:last-child{border-bottom:none;}
+.iur-name{font-size:13px;font-weight:700;color:#222;}
+.iur-sub{font-size:11px;color:#aaa;}
+.iur-badge{font-size:12px;font-weight:700;padding:3px 10px;border-radius:50px;}
+.lunas{color:#16a34a;}
+.belum{color:#e53232;}
+
+/* ========== DATA WARGA PAGE ========== */
+.page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.page-header h2{font-size:18px;font-weight:800;color:#222;}
+.btn-red{
+  background:#e53232;color:#fff;border:none;border-radius:50px;
+  padding:10px 22px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:opacity .2s;
+}
+.btn-red:hover{opacity:.85;}
+.tbl-card{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);overflow:hidden;}
+.search-bar{padding:14px 20px;border-bottom:1px solid #f5f5f5;}
+.search-bar input{
+  width:100%;padding:9px 16px;border:1.5px solid #e5e5e5;
+  border-radius:50px;font-size:14px;outline:none;
+}
+.search-bar input:focus{border-color:#e53232;}
+table{width:100%;border-collapse:collapse;}
+th{
+  background:#fafafa;padding:11px 16px;text-align:left;
+  font-size:11px;font-weight:800;color:#888;
+  text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #f3f3f3;
+}
+td{padding:13px 16px;font-size:13px;color:#444;border-bottom:1px solid #f9f9f9;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fff5f5;}
+.badge-a{background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;}
+.badge-n{background:#f3f3f3;color:#888;padding:3px 10px;border-radius:50px;font-size:11px;font-weight:700;}
+.acts{display:flex;gap:6px;}
+.be,.bd{border:none;border-radius:50px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;}
+.be{background:#dbeafe;color:#1d4ed8;}
+.be:hover{background:#bfdbfe;}
+.bd{background:#fee2e2;color:#dc2626;}
+.bd:hover{background:#fecaca;}
+
+/* ========== IURAN PAGE ========== */
+.iuran-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:24px;}
+.icard{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:20px 22px;}
+.icard h3{font-size:14px;font-weight:800;color:#555;margin-bottom:8px;}
+.icard .ival{font-size:28px;font-weight:900;color:#e53232;}
+.icard .inote{font-size:12px;color:#aaa;margin-top:4px;}
+.progress-bar{background:#f3f3f3;border-radius:50px;height:8px;margin-top:10px;overflow:hidden;}
+.progress-fill{background:#e53232;height:100%;border-radius:50px;transition:width .5s;}
+
+/* ========== LAPORAN PAGE ========== */
+.lap-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px;}
+.lsc{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:20px;text-align:center;}
+.lsc .lval{font-size:24px;font-weight:900;margin-top:4px;}
+.lsc.green .lval{color:#16a34a;}
+.lsc.red .lval{color:#e53232;}
+.lsc.blue .lval{color:#2563eb;}
+.lsc small{font-size:12px;color:#aaa;}
+
+/* ========== PENGUMUMAN PAGE ========== */
+.ann-list{}
+.ann-big{
+  background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);
+  padding:20px 22px;margin-bottom:14px;
+  display:flex;align-items:flex-start;gap:14px;
+}
+.ann-num{
+  width:36px;height:36px;min-width:36px;border-radius:50%;background:#fee2e2;
+  color:#e53232;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:900;
+}
+.ann-big h4{font-size:14px;font-weight:800;color:#222;margin-bottom:4px;}
+.ann-big p{font-size:13px;color:#666;margin-bottom:6px;}
+.ann-big .date{font-size:11px;color:#bbb;}
+
+/* ========== SURAT PAGE ========== */
+.surat-form{background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.07);padding:24px;}
+.surat-form h3{font-size:16px;font-weight:800;margin-bottom:18px;color:#222;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:13px;font-weight:700;color:#555;margin-bottom:6px;}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:11px 14px;border:1.5px solid #e5e5e5;
+  border-radius:10px;font-size:14px;outline:none;font-family:inherit;
+}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#e53232;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+
+/* ========== MODAL ========== */
+.overlay{
+  display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);
+  z-index:999;align-items:center;justify-content:center;padding:16px;
+}
+.overlay.show{display:flex;}
+.modal{background:#fff;border-radius:20px;width:100%;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;}
+.modal-head{background:#e53232;color:#fff;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;}
+.modal-head h3{font-size:16px;font-weight:800;}
+.mclose{background:rgba(255,255,255,.25);border:none;color:#fff;border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:16px;font-weight:700;}
+.modal-body{padding:24px;}
+.modal-foot{padding:16px 24px;background:#fafafa;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid #f3f3f3;}
+.bcn{padding:10px 20px;border:1.5px solid #e5e5e5;background:#fff;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;color:#555;}
+.bsv{padding:10px 24px;background:#e53232;color:#fff;border:none;border-radius:50px;font-size:14px;font-weight:700;cursor:pointer;}
+.bsv:hover{opacity:.88;}
+
+.toast{
+  position:fixed;bottom:24px;right:24px;background:#222;color:#fff;
+  padding:13px 20px;border-radius:50px;font-size:14px;font-weight:600;
+  box-shadow:0 4px 20px rgba(0,0,0,.25);z-index:9999;
+  opacity:0;transform:translateY(8px);transition:all .3s;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+
+@media(max-width:900px){
+  .stats-row,.menu-grid{grid-template-columns:repeat(2,1fr);}
+  .bottom-grid,.iuran-grid,.lap-summary,.fg2{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div id="loginWrap">
+  <div id="loginCard">
+    <h1>GRIYA LESTARI<br>RT. 04/08</h1>
+    <p class="sub">Sistem Informasi Warga</p>
+    <div id="loginErr">Username atau password salah!</div>
+    <input type="text" id="uname" placeholder="Username" autocomplete="username">
+    <input type="password" id="upass" placeholder="Password" autocomplete="current-password">
+    <button class="lbtn" onclick="doLogin()">Login</button>
+    <p class="cby">Created by : Dani Hamdani</p>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-brand">
+        <h2>GRIYA LESTARI<br>RT. 04/08</h2>
+        <small>Sistem Informasi Warga</small>
+      </div>
+      <hr class="sb-divider">
+      <div class="sb-section">UTAMA</div>
+      <div class="sb-item active" onclick="showPage('dashboard',this)"><span class="ico">🏠</span> Dashboard</div>
+      <div class="sb-section">DATA</div>
+      <div class="sb-item" onclick="showPage('warga',this)"><span class="ico">👥</span> Data Warga</div>
+      <div class="sb-item" onclick="showPage('iuran',this)"><span class="ico">💰</span> Iuran & Kas RT</div>
+      <div class="sb-item" onclick="showPage('laporan',this)"><span class="ico">📊</span> Laporan Keuangan</div>
+      <div class="sb-section">INFORMASI</div>
+      <div class="sb-item" onclick="showPage('pengumuman',this)"><span class="ico">📢</span> Pengumuman</div>
+      <div class="sb-item" onclick="showPage('surat',this)"><span class="ico">📄</span> Surat Pengantar</div>
+      <div class="sb-bottom">
+        <div class="sb-user">
+          <div class="sb-avatar">GB</div>
+          <div><div class="sb-uname">Admin RT</div><div class="sb-urole">Ketua RT / Admin</div></div>
+        </div>
+        <button class="sb-logout" onclick="doLogout()">🚪 Keluar</button>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="topbar">
+        <div>
+          <h3 id="pageTitle">Dashboard</h3>
+          <small id="pageSub">Selamat datang di Sistem Informasi Griya Lestari</small>
+        </div>
+        <div class="topbar-right">
+          <span class="admin-pill">Admin RT</span>
+          <span class="date-txt" id="dateNow"></span>
+        </div>
+      </div>
+
+      <!-- ===== DASHBOARD PAGE ===== -->
+      <div class="page active" id="page-dashboard">
+        <div class="banner">
+          <div class="banner-text">
+            <h2>Selamat Datang, Admin RT! 👋</h2>
+            <p>Kelola data warga & keuangan RT. 04/08 Griya Lestari dengan mudah.</p>
+          </div>
+          <div class="banner-icon">🏡</div>
+        </div>
+
+        <div class="stats-row">
+          <div class="sc">
+            <div class="sc-left">
+              <div class="lbl">Total Warga</div>
+              <div class="val" id="ds-warga">0</div>
+              <div class="note" id="ds-wnote"></div>
+            </div>
+            <div class="sc-ico">👥</div>
+          </div>
+          <div class="sc">
+            <div class="sc-left">
+              <div class="lbl">Total KK</div>
+              <div class="val" id="ds-kk">0</div>
+              <div class="note" id="ds-kknote"></div>
+            </div>
+            <div class="sc-ico">🏠</div>
+          </div>
+          <div class="sc">
+            <div class="sc-left">
+              <div class="lbl">Iuran Terkumpul</div>
+              <div class="val" id="ds-iuran">0</div>
+              <div class="note" id="ds-iurnote"></div>
+            </div>
+            <div class="sc-ico">💚</div>
+          </div>
+          <div class="sc">
+            <div class="sc-left">
+              <div class="lbl">Tunggakan</div>
+              <div class="val" id="ds-tunggak">0</div>
+              <div class="note">KK belum bayar bulan ini</div>
+            </div>
+            <div class="sc-ico">⚠️</div>
+          </div>
+        </div>
+
+        <div class="menu-title">Menu Utama</div>
+        <div class="menu-grid">
+          <div class="mc" onclick="showPage('warga',null)">
+            <div class="mc-ico">👥</div>
+            <h4>Data Warga</h4>
+            <p>Kelola KK & NIK warga</p>
+          </div>
+          <div class="mc" onclick="showPage('iuran',null)">
+            <div class="mc-ico">💰</div>
+            <h4>Iuran & Kas RT</h4>
+            <p>Catat & pantau iuran bulanan</p>
+          </div>
+          <div class="mc" onclick="showPage('pengumuman',null)">
+            <div class="mc-ico">📢</div>
+            <h4>Pengumuman</h4>
+            <p>Buat & kelola pengumuman</p>
+          </div>
+          <div class="mc" onclick="showPage('laporan',null)">
+            <div class="mc-ico">📊</div>
+            <h4>Laporan Keuangan</h4>
+            <p>Ringkasan pemasukan & pengeluaran</p>
+          </div>
+        </div>
+
+        <div class="bottom-grid">
+          <div class="bcard">
+            <div class="bcard-head">
+              <h4>📌 Pengumuman Terbaru</h4>
+              <a href="#" onclick="showPage('pengumuman',null);return false;">Lihat semua →</a>
+            </div>
+            <div class="bcard-body">
+              <div class="ann-item">
+                <div class="ann-title"><span class="ann-dot"></span>Kerja Bakti Minggu, 29 Juni 2025</div>
+                <div class="ann-desc">Seluruh warga dimohon hadir pukul 07.00 WIB di area taman RT.</div>
+                <div class="ann-date">📅 20 Juni 2025</div>
+              </div>
+              <div class="ann-item">
+                <div class="ann-title"><span class="ann-dot"></span>Pembayaran Iuran Bulan Juni</div>
+                <div class="ann-desc">Harap melunasi iuran RT bulan Juni sebelum tanggal 30.</div>
+                <div class="ann-date">📅 15 Juni 2025</div>
+              </div>
+              <div class="ann-item">
+                <div class="ann-title"><span class="ann-dot"></span>Rapat Warga Bulanan</div>
+                <div class="ann-desc">Rapat rutin warga akan dilaksanakan Jumat, 27 Juni pukul 19.30.</div>
+                <div class="ann-date">📅 12 Juni 2025</div>
+              </div>
+            </div>
+          </div>
+          <div class="bcard">
+            <div class="bcard-head">
+              <h4>💰 Status Iuran Juni</h4>
+              <a href="#" onclick="showPage('iuran',null);return false;">Lihat semua →</a>
+            </div>
+            <div class="bcard-body" id="ds-iuranList"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== DATA WARGA PAGE ===== -->
+      <div class="page" id="page-warga">
+        <div class="page-header">
+          <h2>👥 Data Warga RT. 04/08</h2>
+          <button class="btn-red" onclick="openWargaModal()">+ Tambah Warga</button>
+        </div>
+        <div class="tbl-card">
+          <div class="search-bar">
+            <input type="text" id="cariWarga" placeholder="🔍  Cari nama, NIK, atau alamat..." oninput="renderWarga()">
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>No</th><th>Nama Lengkap</th><th>NIK</th><th>No. KK</th>
+                  <th>Alamat</th><th>No. HP</th><th>Status</th><th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="wargaTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== IURAN PAGE ===== -->
+      <div class="page" id="page-iuran">
+        <div class="page-header">
+          <h2>💰 Iuran & Kas RT</h2>
+          <button class="btn-red" onclick="openIuranModal()">+ Tambah Iuran</button>
+        </div>
+        <div class="iuran-grid">
+          <div class="icard">
+            <h3>Total Terkumpul Bulan Ini</h3>
+            <div class="ival" id="iur-total">Rp 0</div>
+            <div class="inote" id="iur-note">dari total KK</div>
+            <div class="progress-bar"><div class="progress-fill" id="iur-prog" style="width:0%"></div></div>
+          </div>
+          <div class="icard">
+            <h3>Kas RT Saat Ini</h3>
+            <div class="ival" style="color:#16a34a" id="iur-kas">Rp 0</div>
+            <div class="inote">Saldo kas berjalan</div>
+          </div>
+        </div>
+        <div class="tbl-card">
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>No</th><th>Nama</th><th>No. KK</th><th>Bulan</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody id="iuranTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== LAPORAN PAGE ===== -->
+      <div class="page" id="page-laporan">
+        <div class="page-header"><h2>📊 Laporan Keuangan</h2></div>
+        <div class="lap-summary">
+          <div class="lsc green">
+            <small>Total Pemasukan</small>
+            <div class="lval" id="lap-masuk">Rp 0</div>
+          </div>
+          <div class="lsc red">
+            <small>Total Pengeluaran</small>
+            <div class="lval" id="lap-keluar">Rp 2.150.000</div>
+          </div>
+          <div class="lsc blue">
+            <small>Saldo Bersih</small>
+            <div class="lval" id="lap-saldo">Rp 0</div>
+          </div>
+        </div>
+        <div class="tbl-card">
+          <div style="padding:16px 20px;border-bottom:1px solid #f5f5f5">
+            <strong style="font-size:15px">📋 Riwayat Transaksi</strong>
+          </div>
+          <div style="overflow-x:auto">
+            <table>
+              <thead>
+                <tr><th>Tanggal</th><th>Keterangan</th><th>Jenis</th><th>Jumlah</th></tr>
+              </thead>
+              <tbody id="laporanTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== PENGUMUMAN PAGE ===== -->
+      <div class="page" id="page-pengumuman">
+        <div class="page-header">
+          <h2>📢 Pengumuman</h2>
+          <button class="btn-red" onclick="openAnnModal()">+ Tambah Pengumuman</button>
+        </div>
+        <div class="ann-list" id="annList"></div>
+      </div>
+
+      <!-- ===== SURAT PAGE ===== -->
+      <div class="page" id="page-surat">
+        <div class="page-header"><h2>📄 Surat Pengantar</h2></div>
+        <div class="surat-form">
+          <h3>Buat Surat Pengantar</h3>
+          <div class="fg2">
+            <div class="fg"><label>Nama Pemohon</label>
+              <select id="sNama"><option value="">-- Pilih Warga --</option></select>
+            </div>
+            <div class="fg"><label>Jenis Surat</label>
+              <select id="sJenis">
+                <option>Surat Keterangan Domisili</option>
+                <option>Surat Keterangan Tidak Mampu</option>
+                <option>Surat Pengantar KTP</option>
+                <option>Surat Pengantar KK</option>
+                <option>Surat Keterangan Usaha</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg2">
+            <div class="fg"><label>Keperluan</label><input type="text" id="sKeperluan" placeholder="Keperluan surat"></div>
+            <div class="fg"><label>Tanggal</label><input type="date" id="sTgl"></div>
+          </div>
+          <div class="fg"><label>Catatan Tambahan</label>
+            <textarea id="sCatatan" rows="3" placeholder="Catatan tambahan (opsional)"></textarea>
+          </div>
+          <button class="btn-red" onclick="cetakSurat()">🖨️ Cetak Surat</button>
+        </div>
+      </div>
+
+    </div><!-- end main -->
+  </div><!-- end layout -->
+</div><!-- end app -->
+
+<!-- MODAL WARGA -->
+<div class="overlay" id="wargaOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="wargaModalTitle">Tambah Data Warga</h3>
+      <button class="mclose" onclick="closeWargaModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Nama Lengkap</label><input type="text" id="fNama" placeholder="Nama lengkap"></div>
+      <div class="fg2">
+        <div class="fg"><label>NIK</label><input type="text" id="fNik" placeholder="16 digit NIK"></div>
+        <div class="fg"><label>No. KK</label><input type="text" id="fKk" placeholder="No. Kartu Keluarga"></div>
+      </div>
+      <div class="fg"><label>Alamat</label><input type="text" id="fAlamat" placeholder="Blok / No. Rumah"></div>
+      <div class="fg2">
+        <div class="fg"><label>No. HP</label><input type="text" id="fHp" placeholder="08xx-xxxx-xxxx"></div>
+        <div class="fg"><label>Status</label>
+          <select id="fStatus"><option value="Aktif">Aktif</option><option value="Tidak Aktif">Tidak Aktif</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="bcn" onclick="closeWargaModal()">Batal</button>
+      <button class="bsv" onclick="saveWarga()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL IURAN -->
+<div class="overlay" id="iuranOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="iuranModalTitle">Tambah Iuran</h3>
+      <button class="mclose" onclick="closeIuranModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Nama Warga</label>
+        <select id="iNama"><option value="">-- Pilih Warga --</option></select>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label>Bulan</label>
+          <select id="iBulan">
+            <option>Januari</option><option>Februari</option><option>Maret</option>
+            <option>April</option><option>Mei</option><option selected>Juni</option>
+            <option>Juli</option><option>Agustus</option><option>September</option>
+            <option>Oktober</option><option>November</option><option>Desember</option>
+          </select>
+        </div>
+        <div class="fg"><label>Jumlah (Rp)</label><input type="number" id="iJumlah" placeholder="50000"></div>
+      </div>
+      <div class="fg"><label>Status</label>
+        <select id="iStatus"><option value="Lunas">Lunas</option><option value="Belum">Belum Lunas</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="bcn" onclick="closeIuranModal()">Batal</button>
+      <button class="bsv" onclick="saveIuran()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PENGUMUMAN -->
+<div class="overlay" id="annOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Tambah Pengumuman</h3>
+      <button class="mclose" onclick="closeAnnModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="fg"><label>Judul Pengumuman</label><input type="text" id="aJudul" placeholder="Judul pengumuman"></div>
+      <div class="fg"><label>Isi Pengumuman</label>
+        <textarea id="aIsi" rows="3" placeholder="Isi pengumuman..."></textarea>
+      </div>
+      <div class="fg"><label>Tanggal</label><input type="date" id="aTgl"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="bcn" onclick="closeAnnModal()">Batal</button>
+      <button class="bsv" onclick="saveAnn()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== AUTH ===== */
+function doLogin(){
+  const u=document.getElementById('uname').value.trim();
+  const p=document.getElementById('upass').value;
+  if(u==='Gibran'&&p==='Gibran2026'){
+    document.getElementById('loginErr').style.display='none';
+    document.getElementById('loginWrap').style.display='none';
+    document.getElementById('app').style.display='block';
+    initApp();
+  } else {
+    document.getElementById('loginErr').style.display='block';
+  }
+}
+function doLogout(){
+  document.getElementById('app').style.display='none';
+  document.getElementById('loginWrap').style.display='flex';
+  document.getElementById('uname').value='';
+  document.getElementById('upass').value='';
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&document.getElementById('loginWrap').style.display!=='none') doLogin();
+});
+
+/* ===== DATE ===== */
+const DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const MONTHS=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function setDate(){
+  const d=new Date();
+  document.getElementById('dateNow').textContent=`${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/* ===== PAGE NAV ===== */
+const titles={
+  dashboard:{t:'Dashboard',s:'Selamat datang di Sistem Informasi Griya Lestari'},
+  warga:{t:'Data Warga',s:'Kelola data warga RT. 04/08'},
+  iuran:{t:'Iuran & Kas RT',s:'Catat dan pantau iuran bulanan'},
+  laporan:{t:'Laporan Keuangan',s:'Ringkasan pemasukan & pengeluaran'},
+  pengumuman:{t:'Pengumuman',s:'Kelola informasi & pengumuman warga'},
+  surat:{t:'Surat Pengantar',s:'Buat surat pengantar untuk warga'},
+};
+function showPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  else {
+    document.querySelectorAll('.sb-item').forEach(i=>{
+      if(i.getAttribute('onclick')&&i.getAttribute('onclick').includes("'"+id+"'")) i.classList.add('active');
+    });
+  }
+  document.getElementById('pageTitle').textContent=titles[id].t;
+  document.getElementById('pageSub').textContent=titles[id].s;
+  if(id==='warga') renderWarga();
+  if(id==='iuran') renderIuran();
+  if(id==='laporan') renderLaporan();
+  if(id==='pengumuman') renderAnn();
+  if(id==='surat') populateSuratSelect();
+}
+
+/* ===== DATA ===== */
+let warga=[
+  {id:1,nama:'Budi Santoso',nik:'3204010101800001',kk:'KK-001',alamat:'Blok A No. 3',hp:'0812-3456-7890',status:'Aktif'},
+  {id:2,nama:'Siti Rahayu',nik:'3204015502850002',kk:'KK-002',alamat:'Blok B No. 7',hp:'0856-2345-6789',status:'Aktif'},
+  {id:3,nama:'Ahmad Fauzi',nik:'3204011203790003',kk:'KK-005',alamat:'Blok C No. 12',hp:'0878-3456-7891',status:'Aktif'},
+  {id:4,nama:'Dewi Lestari',nik:'3204014407920004',kk:'KK-008',alamat:'Blok A No. 9',hp:'0821-4567-8902',status:'Aktif'},
+  {id:5,nama:'Hendra Wijaya',nik:'3204010908950005',kk:'KK-011',alamat:'Blok D No. 2',hp:'0895-5678-9013',status:'Aktif'},
+  {id:6,nama:'Rina Fitriani',nik:'3204016608900006',kk:'KK-014',alamat:'Blok B No. 4',hp:'0813-6789-0124',status:'Aktif'},
+  {id:7,nama:'Doni Setiawan',nik:'3204018809880007',kk:'KK-017',alamat:'Blok C No. 6',hp:'0857-7890-1235',status:'Tidak Aktif'},
+];
+let iuranData=[
+  {id:1,nama:'Budi Santoso',kk:'KK-001',bulan:'Juni',jumlah:50000,status:'Lunas'},
+  {id:2,nama:'Siti Rahayu',kk:'KK-002',bulan:'Juni',jumlah:50000,status:'Lunas'},
+  {id:3,nama:'Ahmad Fauzi',kk:'KK-005',bulan:'Juni',jumlah:50000,status:'Belum'},
+  {id:4,nama:'Dewi Lestari',kk:'KK-008',bulan:'Juni',jumlah:50000,status:'Belum'},
+  {id:5,nama:'Hendra Wijaya',kk:'KK-011',bulan:'Juni',jumlah:50000,status:'Lunas'},
+];
+let annData=[
+  {id:1,judul:'Kerja Bakti Minggu, 29 Juni 2025',isi:'Seluruh warga dimohon hadir pukul 07.00 WIB di area taman RT.',tgl:'20 Juni 2025'},
+  {id:2,judul:'Pembayaran Iuran Bulan Juni',isi:'Harap melunasi iuran RT bulan Juni sebelum tanggal 30.',tgl:'15 Juni 2025'},
+  {id:3,judul:'Rapat Warga Bulanan',isi:'Rapat rutin warga akan dilaksanakan Jumat, 27 Juni pukul 19.30.',tgl:'12 Juni 2025'},
+];
+let nxtW=8,nxtI=6,nxtA=4,editWId=null,editIId=null;
+
+function fmt(n){return'Rp '+n.toLocaleString('id-ID');}
+
+/* ===== DASHBOARD ===== */
+function updateDashboard(){
+  document.getElementById('ds-warga').textContent=warga.length;
+  document.getElementById('ds-wnote').textContent='+3 warga baru bulan ini';
+  const kks=new Set(warga.map(w=>w.kk)).size;
+  document.getElementById('ds-kk').textContent=kks;
+  document.getElementById('ds-kknote').textContent='+1 KK baru bulan ini';
+  const lunas=iuranData.filter(i=>i.status==='Lunas');
+  const totalKumpul=lunas.reduce((a,b)=>a+b.jumlah,0);
+  document.getElementById('ds-iuran').textContent=(totalKumpul/1000000).toFixed(1)+'jt';
+  document.getElementById('ds-iurnote').textContent=lunas.length+' dari '+kks+' KK sudah lunas';
+  const belum=iuranData.filter(i=>i.status==='Belum').length;
+  document.getElementById('ds-tunggak').textContent=belum;
+  // iuran list
+  const il=document.getElementById('ds-iuranList');
+  il.innerHTML=iuranData.slice(0,5).map(i=>`
+    <div class="iur-item">
+      <div><div class="iur-name">${i.nama}</div><div class="iur-sub">No. KK · ${i.kk}</div></div>
+      <span class="iur-badge ${i.status==='Lunas'?'lunas':'belum'}">${i.status==='Lunas'?'✓ Lunas':'✗ Belum'}</span>
+    </div>`).join('');
+}
+
+/* ===== WARGA ===== */
+function renderWarga(){
+  const q=(document.getElementById('cariWarga').value||'').toLowerCase();
+  const f=warga.filter(w=>w.nama.toLowerCase().includes(q)||w.nik.includes(q)||w.alamat.toLowerCase().includes(q));
+  const tb=document.getElementById('wargaTbody');
+  if(!f.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#bbb;padding:28px">Data tidak ditemukan.</td></tr>';return;}
+  tb.innerHTML=f.map((w,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td style="font-weight:700">${w.nama}</td>
+      <td style="font-family:monospace;font-size:12px">${w.nik}</td>
+      <td style="font-family:monospace;font-size:12px">${w.kk}</td>
+      <td>${w.alamat}</td>
+      <td>${w.hp}</td>
+      <td><span class="${w.status==='Aktif'?'badge-a':'badge-n'}">${w.status}</span></td>
+      <td><div class="acts">
+        <button class="be" onclick="openWargaModal(${w.id})">✏️ Edit</button>
+        <button class="bd" onclick="delWarga(${w.id})">🗑️ Hapus</button>
+      </div></td>
+    </tr>`).join('');
+}
+function openWargaModal(id){
+  editWId=id||null;
+  document.getElementById('wargaModalTitle').textContent=id?'Edit Data Warga':'Tambah Data Warga';
+  if(id){
+    const w=warga.find(x=>x.id===id);
+    document.getElementById('fNama').value=w.nama;
+    document.getElementById('fNik').value=w.nik;
+    document.getElementById('fKk').value=w.kk;
+    document.getElementById('fHp').value=w.hp;
+    document.getElementById('fAlamat').value=w.alamat;
+    document.getElementById('fStatus').value=w.status;
+  } else {
+    ['fNama','fNik','fKk','fHp','fAlamat'].forEach(x=>document.getElementById(x).value='');
+    document.getElementById('fStatus').value='Aktif';
+  }
+  document.getElementById('wargaOverlay').classList.add('show');
+}
+function closeWargaModal(){document.getElementById('wargaOverlay').classList.remove('show');editWId=null;}
+function saveWarga(){
+  const nama=document.getElementById('fNama').value.trim();
+  const nik=document.getElementById('fNik').value.trim();
+  const kk=document.getElementById('fKk').value.trim();
+  const hp=document.getElementById('fHp').value.trim();
+  const alamat=document.getElementById('fAlamat').value.trim();
+  const status=document.getElementById('fStatus').value;
+  if(!nama||!nik||!alamat){alert('Nama, NIK, dan Alamat wajib diisi!');return;}
+  if(editWId){
+    const idx=warga.findIndex(w=>w.id===editWId);
+    warga[idx]={id:editWId,nama,nik,kk,hp,alamat,status};
+    showToast('✅ Data warga diperbarui!');
+  } else {
+    warga.push({id:nxtW++,nama,nik,kk,hp,alamat,status});
+    showToast('✅ Warga baru ditambahkan!');
+  }
+  closeWargaModal();renderWarga();updateDashboard();
+}
+function delWarga(id){
+  if(!confirm('Hapus data warga ini?'))return;
+  warga=warga.filter(w=>w.id!==id);
+  renderWarga();updateDashboard();
+  showToast('🗑️ Data warga dihapus.');
+}
+
+/* ===== IURAN ===== */
+function renderIuran(){
+  const lunas=iuranData.filter(i=>i.status==='Lunas');
+  const total=lunas.reduce((a,b)=>a+b.jumlah,0);
+  const kks=new Set(warga.map(w=>w.kk)).size;
+  document.getElementById('iur-total').textContent=fmt(total);
+  document.getElementById('iur-note').textContent=lunas.length+' dari '+kks+' KK sudah lunas';
+  document.getElementById('iur-prog').style.width=Math.round(lunas.length/Math.max(kks,1)*100)+'%';
+  document.getElementById('iur-kas').textContent=fmt(total+1250000);
+  const tb=document.getElementById('iuranTbody');
+  if(!iuranData.length){tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:#bbb;padding:28px">Belum ada data iuran.</td></tr>';return;}
+  tb.innerHTML=iuranData.map((d,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td style="font-weight:700">${d.nama}</td>
+      <td>${d.kk}</td>
+      <td>${d.bulan}</td>
+      <td>${fmt(d.jumlah)}</td>
+      <td><span class="iur-badge ${d.status==='Lunas'?'lunas':'belum'}">${d.status==='Lunas'?'✓ Lunas':'✗ Belum'}</span></td>
+      <td><div class="acts">
+        <button class="be" onclick="toggleIuran(${d.id})">${d.status==='Lunas'?'↩ Batal':'✓ Lunas'}</button>
+        <button class="bd" onclick="delIuran(${d.id})">🗑️</button>
+      </div></td>
+    </tr>`).join('');
+}
+function openIuranModal(){
+  document.getElementById('iuranModalTitle').textContent='Tambah Iuran';
+  const sel=document.getElementById('iNama');
+  sel.innerHTML='<option value="">-- Pilih Warga --</option>'+warga.map(w=>`<option value="${w.nama}">${w.nama}</option>`).join('');
+  document.getElementById('iJumlah').value='50000';
+  document.getElementById('iStatus').value='Lunas';
+  document.getElementById('iuranOverlay').classList.add('show');
+}
+function closeIuranModal(){document.getElementById('iuranOverlay').classList.remove('show');}
+function saveIuran(){
+  const nama=document.getElementById('iNama').value;
+  const bulan=document.getElementById('iBulan').value;
+  const jumlah=parseInt(document.getElementById('iJumlah').value)||0;
+  const status=document.getElementById('iStatus').value;
+  if(!nama){alert('Pilih nama warga!');return;}
+  const w=warga.find(x=>x.nama===nama);
+  iuranData.push({id:nxtI++,nama,kk:w?w.kk:'-',bulan,jumlah,status});
+  closeIuranModal();renderIuran();updateDashboard();
+  showToast('✅ Data iuran ditambahkan!');
+}
+function toggleIuran(id){
+  const idx=iuranData.findIndex(x=>x.id===id);
+  iuranData[idx].status=iuranData[idx].status==='Lunas'?'Belum':'Lunas';
+  renderIuran();updateDashboard();
+}
+function delIuran(id){
+  if(!confirm('Hapus data iuran ini?'))return;
+  iuranData=iuranData.filter(x=>x.id!==id);
+  renderIuran();updateDashboard();showToast('🗑️ Data iuran dihapus.');
+}
+
+/* ===== LAPORAN ===== */
+const transaksi=[
+  {tgl:'01 Jun 2025',ket:'Iuran Bulanan - KK-001',jenis:'Masuk',jumlah:50000},
+  {tgl:'01 Jun 2025',ket:'Iuran Bulanan - KK-002',jenis:'Masuk',jumlah:50000},
+  {tgl:'05 Jun 2025',ket:'Pembelian Alat Kebersihan',jenis:'Keluar',jumlah:350000},
+  {tgl:'10 Jun 2025',ket:'Iuran Bulanan - KK-011',jenis:'Masuk',jumlah:50000},
+  {tgl:'15 Jun 2025',ket:'Pengecatan Pos Ronda',jenis:'Keluar',jumlah:800000},
+  {tgl:'20 Jun 2025',ket:'Donasi Keamanan',jenis:'Masuk',jumlah:200000},
+  {tgl:'22 Jun 2025',ket:'Pembelian P3K',jenis:'Keluar',jumlah:150000},
+];
+function renderLaporan(){
+  const masuk=transaksi.filter(t=>t.jenis==='Masuk').reduce((a,b)=>a+b.jumlah,0);
+  const keluar=transaksi.filter(t=>t.jenis==='Keluar').reduce((a,b)=>a+b.jumlah,0);
+  document.getElementById('lap-masuk').textContent=fmt(masuk);
+  document.getElementById('lap-keluar').textContent=fmt(keluar);
+  document.getElementById('lap-saldo').textContent=fmt(masuk-keluar);
+  document.getElementById('laporanTbody').innerHTML=transaksi.map(t=>`
+    <tr>
+      <td>${t.tgl}</td>
+      <td>${t.ket}</td>
+      <td><span style="color:${t.jenis==='Masuk'?'#16a34a':'#e53232'};font-weight:700">${t.jenis==='Masuk'?'↑':'↓'} ${t.jenis}</span></td>
+      <td style="font-weight:700;color:${t.jenis==='Masuk'?'#16a34a':'#e53232'}">${t.jenis==='Masuk'?'+':'-'}${fmt(t.jumlah)}</td>
+    </tr>`).join('');
+}
+
+/* ===== PENGUMUMAN ===== */
+function renderAnn(){
+  document.getElementById('annList').innerHTML=annData.map((a,i)=>`
+    <div class="ann-big">
+      <div class="ann-num">${i+1}</div>
+      <div style="flex:1">
+        <h4>${a.judul}</h4>
+        <p>${a.isi}</p>
+        <span class="ann-date">📅 ${a.tgl}</span>
+      </div>
+      <button class="bd" style="align-self:flex-start" onclick="delAnn(${a.id})">🗑️</button>
+    </div>`).join('');
+}
+function openAnnModal(){
+  document.getElementById('aJudul').value='';
+  document.getElementById('aIsi').value='';
+  document.getElementById('aTgl').value=new Date().toISOString().split('T')[0];
+  document.getElementById('annOverlay').classList.add('show');
+}
+function closeAnnModal(){document.getElementById('annOverlay').classList.remove('show');}
+function saveAnn(){
+  const judul=document.getElementById('aJudul').value.trim();
+  const isi=document.getElementById('aIsi').value.trim();
+  const tgl=document.getElementById('aTgl').value;
+  if(!judul||!isi){alert('Judul dan isi wajib diisi!');return;}
+  const d=new Date(tgl);
+  const tglStr=`${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  annData.unshift({id:nxtA++,judul,isi,tgl:tglStr});
+  closeAnnModal();renderAnn();showToast('✅ Pengumuman ditambahkan!');
+}
+function delAnn(id){
+  if(!confirm('Hapus pengumuman ini?'))return;
+  annData=annData.filter(a=>a.id!==id);
+  renderAnn();showToast('🗑️ Pengumuman dihapus.');
+}
+
+/* ===== SURAT ===== */
+function populateSuratSelect(){
+  const s=document.getElementById('sNama');
+  s.innerHTML='<option value="">-- Pilih Warga --</option>'+warga.map(w=>`<option>${w.nama}</option>`).join('');
+  document.getElementById('sTgl').value=new Date().toISOString().split('T')[0];
+}
+function cetakSurat(){
+  const nama=document.getElementById('sNama').value;
+  const jenis=document.getElementById('sJenis').value;
+  if(!nama){alert('Pilih nama warga!');return;}
+  showToast('🖨️ Surat untuk '+nama+' siap dicetak!');
+}
+
+/* ===== TOAST ===== */
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+/* ===== CLOSE OVERLAY ON BG CLICK ===== */
+['wargaOverlay','iuranOverlay','annOverlay'].forEach(id=>{
+  document.getElementById(id).addEventListener('click',e=>{
+    if(e.target===document.getElementById(id)) document.getElementById(id).classList.remove('show');
+  });
+});
+
+/* ===== INIT ===== */
+function initApp(){
+  setDate();
+  updateDashboard();
+  showPage('dashboard',document.querySelector('.sb-item.active'));
+}
+</script>
+</body>
+</html>
